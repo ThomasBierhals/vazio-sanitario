@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2568b0">
+<meta name="robots" content="noindex">
+<title>Checklist de Vazio Sanitário · DNA South America</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work, field tool used standing next to a washed truck
+   IDEA the biosecurity inspection sheet clipped to a board, turned into a phone app
+   PICTURE side view of the livestock truck whose zones turn green or red as items are answered
+   COLOUR white ground, ink #0f1d17, biosecurity green #0a7a43, red #d22b3a, amber #f2a900
+   TYPE Outfit 600 + Inter
+   LAYOUT phone: title, truck, sticky progress, one column of cards; laptop: same column centred at 720px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1424);--panel:light-dark(#eef4fa,#14213a);--line:light-dark(#d6e0ea,#2a3a55);--ink:light-dark(#14233a,#e8eef7);--mute:light-dark(#4f5f74,#a3b2c7);--ok:light-dark(#0a7a43,#3ccf84);--okbg:light-dark(#e3f4ea,#12321f);--nc:light-dark(#d22b3a,#ff6b78);--ncbg:light-dark(#fde6e8,#3a161b);--warn:#f2a900;--brand:light-dark(#2568b0,#4b8fd6);--onbrand:#fff;--zone:light-dark(#c6d3e2,#33425c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:720px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:Barlow,Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(28px,7vw,40px);font-weight:700}
+h2{font-size:21px;font-weight:600;margin:0 0 12px}
+header.top{background:var(--brand);color:var(--onbrand);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:0}
+header.top .logo{display:block;height:26px;width:auto;margin-bottom:14px}
+header.top::after{content:"";display:block;height:5px;background:linear-gradient(90deg,#68c6dc,#2568b0)}
+header.top p{margin:6px 0 14px;opacity:.9;font-size:15px}
+.tabs{display:flex;gap:4px}
+.tabs button{flex:1;border:0;background:transparent;color:inherit;font:600 14px Inter,sans-serif;white-space:nowrap;padding:12px 4px;border-radius:12px 12px 0 0;opacity:.8;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+.truck{background:var(--panel);border-radius:16px;margin:16px 0 0;padding:10px 8px 4px}
+.truck svg{width:100%;height:auto;display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);padding:2px 8px 8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+.bar .row{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:600}
+.bar .row span{white-space:nowrap}
+.meter{height:8px;background:var(--panel);border-radius:9px;overflow:hidden;margin-top:6px;display:flex}
+.meter b{display:block;height:100%;transition:width .3s}
+section.card{border:1px solid var(--line);border-radius:16px;padding:16px;margin:16px 0}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.field label{font-size:14px;font-weight:600;color:var(--mute)}
+input,textarea,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;width:100%}
+input:focus,textarea:focus{outline:2px solid var(--brand);outline-offset:1px;border-color:transparent}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button,.yn button{font:600 16px Inter,sans-serif;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.q{padding:14px 0;border-top:1px solid var(--line)}
+.sechead+.q,.sechead+.exp+.q{border-top:0;padding-top:4px}
+[hidden]{display:none!important}
+.qh{display:flex;gap:10px;align-items:flex-start}
+.qn{flex:none;width:28px;height:28px;border-radius:50%;background:var(--panel);font:600 13px Inter;display:grid;place-items:center}
+.qt{font-weight:500}
+.exp{font-size:13px;color:var(--mute);margin-top:2px}
+.cf.ok{color:var(--ok);font-weight:600}.cf.nc{color:var(--nc);font-weight:600}
+.pill.wait{background:#fff4d6;color:#8a5a00}
+:root[data-theme=dark] .pill.wait{background:#3a2e10;color:#f2c14e}
+.apr{border:2px solid var(--brand);border-radius:16px;padding:16px;margin:16px 0}
+.apr .two button{min-height:50px}
+.apr button:disabled{opacity:.4;cursor:not-allowed}
+.badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:99px;background:#f2a900;color:#1a1200;font-size:12px;line-height:20px;margin-left:4px}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 0 38px}
+.yn button[aria-pressed=true].good{background:var(--ok);border-color:var(--ok);color:#fff}
+.yn button[aria-pressed=true].bad{background:var(--nc);border-color:var(--nc);color:#fff}
+.q.nc .qn{background:var(--nc);color:#fff}.q.ok .qn{background:var(--ok);color:#fff}
+.sechead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.pill{font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;white-space:nowrap;background:var(--panel);color:var(--mute)}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.nc{background:var(--ncbg);color:var(--nc)}
+.check{display:flex;gap:12px;align-items:center;min-height:48px;padding:6px 12px;border:1.5px solid var(--line);border-radius:12px;margin-bottom:8px;cursor:pointer;font-weight:500}
+.check input{width:22px;height:22px;flex:none;accent-color:var(--ok)}
+.evid{background:var(--panel);border-radius:12px;padding:12px;font-weight:600;margin-bottom:12px}
+.verdict{border-radius:14px;padding:16px;margin-bottom:12px}
+.verdict.ok{background:var(--okbg);color:var(--ok)}.verdict.nc{background:var(--ncbg);color:var(--nc)}.verdict.pend{background:var(--panel);color:var(--mute)}
+.verdict strong{font:700 22px Barlow,sans-serif;display:block;letter-spacing:-.01em}
+.verdict ul{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--ink)}
+.sig{margin-bottom:14px}
+.sig .pad{position:relative;border:1.5px dashed var(--line);border-radius:12px;background:light-dark(#fff,#0f1a15);height:130px;touch-action:none}
+.sig canvas{position:absolute;inset:0;width:100%;height:100%}
+.sig .hint{position:absolute;left:12px;bottom:8px;font-size:13px;color:var(--mute);pointer-events:none}
+.sig .sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.link{background:none;border:0;color:var(--brand);font:600 14px Inter;cursor:pointer;padding:6px}
+.btn{display:block;width:100%;min-height:54px;border:0;border-radius:14px;background:var(--brand);color:var(--onbrand);font:600 17px Inter,sans-serif;cursor:pointer;margin:8px 0}
+.btn.ghost{background:var(--panel);color:var(--ink)}
+.btn.danger{background:var(--ncbg);color:var(--nc)}
+.btn:disabled{opacity:.5}
+.vz{border-radius:12px;padding:12px 14px;background:var(--panel);margin-top:4px}
+.vz b{display:block;font:600 26px Barlow,sans-serif;color:var(--brand);letter-spacing:-.01em}
+.vz.bad{background:var(--ncbg)}.vz.bad b{color:var(--nc)}
+.vz span{font-size:14px;color:var(--mute)}
+.sub2{font-size:15px;font-weight:600;color:var(--brand);margin:14px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
+.ctl{display:grid;gap:10px;margin:16px 0}
+.seg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.seg3 button{font:600 14px Inter,sans-serif;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.seg3 button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+select{appearance:auto}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:var(--panel);border-radius:14px;padding:12px 14px}
+.kpi b{display:block;font:600 28px Barlow,sans-serif;line-height:1.1;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--mute)}
+@media(min-width:600px){.kpis{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.grp{border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+.grp>button{all:unset;box-sizing:border-box;display:block;width:100%;padding:14px;cursor:pointer}
+.grp .gn{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font:600 18px Barlow,sans-serif}
+.grp .gn small{font:500 13px Inter,sans-serif;color:var(--mute);white-space:nowrap}
+.gs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.gs div{font-size:12px;color:var(--mute)}.gs b{display:block;font-size:16px;color:var(--ink);white-space:nowrap}
+.gs b.r{color:var(--nc)}.gs b.g{color:var(--ok)}
+.abar{height:6px;border-radius:6px;background:var(--ncbg);overflow:hidden;margin-top:10px}.abar i{display:block;height:100%;background:var(--ok)}
+.glist{border-top:1px solid var(--line);background:var(--panel)}
+.glist button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px}
+.glist button:last-child{border-bottom:0}
+.glist .m{color:var(--mute);font-size:13px}
+.glist button>span:not(.pill){grid-column:1}.glist .pill{grid-column:2;grid-row:1/3;align-self:center}
+.ncrow{display:grid;grid-template-columns:minmax(0,1fr) 34px;gap:4px 10px;align-items:center;margin-bottom:10px;font-size:14px}
+.ncrow .bar2{grid-column:1/3;height:8px;border-radius:6px;background:var(--panel)}.ncrow .bar2 i{display:block;height:100%;border-radius:6px;background:var(--nc)}
+.ncrow b{text-align:right}
+.vs{border:1.5px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.vs.ok{border-color:var(--ok);background:var(--okbg)}.vs.err{border-color:var(--nc);background:var(--ncbg)}
+.vh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.vh b{font-size:16px}.vh small{font-size:13px;color:var(--mute);white-space:nowrap}
+.vs .st{font-size:14px;margin-top:6px;color:var(--mute)}.vs.err .st{color:var(--nc);font-weight:600}.vs.ok .st{color:var(--ok);font-weight:600}
+.vs video{width:100%;max-height:220px;border-radius:10px;background:#000;margin-top:8px}
+.vbtn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:12px;background:var(--brand);color:#fff;font:600 15px Inter,sans-serif;margin-top:10px;cursor:pointer}
+.vbtn.alt{background:var(--panel);color:var(--ink)}
+.vbtn input{position:absolute;width:1px;height:1px;opacity:0}
+.prog{height:6px;border-radius:6px;background:var(--panel);overflow:hidden;margin-top:8px}.prog i{display:block;height:100%;background:var(--brand);transition:width .3s}
+.vids{display:grid;gap:12px}.vids video{width:100%;border-radius:10px;background:#000;max-height:260px}
+.msg{font-size:14px;color:var(--nc);min-height:20px;margin:4px 0}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
+.hist button{all:unset;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:14px;width:100%;box-sizing:border-box;cursor:pointer}
+.hist .pl{font:700 18px Barlow,sans-serif;letter-spacing:.02em}
+.hist .sub{font-size:14px;color:var(--mute);grid-column:1}
+.hist .pill{grid-row:1/3;grid-column:2;align-self:center}
+.empty{text-align:center;color:var(--mute);padding:40px 10px}
+.rep table{width:100%;border-collapse:collapse;font-size:14px}
+.rep td{padding:8px 4px;border-top:1px solid var(--line);vertical-align:top}
+.rep td:last-child{text-align:right;white-space:nowrap;font-weight:600}
+.rep .g{color:var(--ok)}.rep .r{color:var(--nc)}
+.rep dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:15px}
+.rep dt{color:var(--mute)}.rep dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+.sigs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;font-size:13px;color:var(--mute);text-align:center}
+.sigs img{width:100%;height:70px;object-fit:contain;border-bottom:1px solid var(--line);background:#fff;border-radius:8px}
+.note{font-size:13px;color:var(--mute);margin:8px 0 28px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;z-index:9;max-width:90vw}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+html{-webkit-text-size-adjust:100%}img{max-width:100%}[hidden]{display:none!important}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+header.top .hrow .logo{margin:0}
+.hbtn{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:99px;font:600 13px Inter,sans-serif;padding:8px 12px;cursor:pointer;white-space:nowrap;max-width:60%;overflow:hidden;text-overflow:ellipsis}
+.tabs{overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:1 0 auto;padding:12px 12px}
+form .btn{margin-top:4px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="hrow"><img class="logo" alt="DNA South America" src="data:image/png;base64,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"><button class="hbtn" id="bConta">Área do aprovador</button></div>
+  <h1>Checklist de vazio sanitário</h1>
+  <p>Auditoria de limpeza e desinfecção do caminhão</p>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tNova" aria-selected="true">Nova auditoria</button>
+    <button role="tab" id="tHist" aria-selected="false" hidden>Histórico</button>
+    <button role="tab" id="tRel" aria-selected="false" hidden>Relatórios</button>
+    <button role="tab" id="tApr" aria-selected="false" hidden>Aprovadores</button>
+  </div>
+</div></header>
+
+<main id="vNova" class="wrap">
+  <div class="truck"><svg id="truck" viewBox="0 0 640 240" role="img" aria-label="Caminhão com as áreas auditadas"></svg>
+    <div class="legend"><span><i style="background:var(--zone)"></i>Pendente</span><span><i style="background:var(--ok)"></i>Conforme</span><span><i style="background:var(--nc)"></i>Não conforme</span></div>
+  </div>
+  <div class="bar"><div class="row"><span id="pCount">0 de 17 respondidas</span><span id="pNc"></span></div><div class="meter"><b id="mOk" style="background:var(--ok);width:0"></b><b id="mNc" style="background:var(--nc);width:0"></b></div></div>
+
+  <section class="card"><h2>1. Identificação</h2>
+    <div class="two"><div class="field"><label for="fData">Data da lavação</label><input id="fData" type="date"></div>
+    <div class="field"><label for="fHora">Hora da lavação</label><input id="fHora" type="time"></div></div>
+    <div class="field"><label for="fMot">Motorista</label><input id="fMot" autocomplete="name"></div>
+    <div class="two"><div class="field"><label for="fPlaca">Placa</label><input id="fPlaca" autocomplete="off" style="text-transform:uppercase" placeholder="ABC1D23"></div>
+    <div class="field"><label for="fLav">Lavador</label><input id="fLav" autocomplete="off"></div></div>
+    <div class="field"><label>Tipo da carga</label><div class="seg" id="fCarga"><button data-v="Reprodutores" aria-pressed="false">Reprodutores</button><button data-v="Abate" aria-pressed="false">Abate</button></div></div>
+    <div class="sub2">Próxima carga</div>
+    <p class="exp" style="margin:-2px 0 10px">Opcional. Se ainda não souber, deixe em branco; o aprovador pode completar depois.</p>
+    <div class="field"><label>Granja de origem da próxima carga</label><div class="seg" id="fGranjaSel"><button data-v="Hartos (DF)" aria-pressed="false">Hartos (DF)</button><button data-v="Magiana (MT)" aria-pressed="false">Magiana (MT)</button><button data-v="Copagri (SC)" aria-pressed="false">Copagri (SC)</button><button data-v="Outra" aria-pressed="false">Outra</button></div>
+    <input id="fGranja" autocomplete="off" placeholder="Nome da granja" style="margin-top:8px" hidden></div>
+    <div class="two"><div class="field"><label for="fEmbData">Embarque previsto</label><input id="fEmbData" type="date"></div>
+    <div class="field"><label for="fEmbHora">Hora prevista</label><input id="fEmbHora" type="time"></div></div>
+    <div class="vz" id="vzBox"><span>Tempo de vazio sanitário</span><b id="vzVal">—</b><span id="vzNote">Sem embarque previsto: o vazio será calculado quando a data for informada.</span></div>
+  </section>
+
+  <div id="secs"></div>
+
+  <section class="card"><h2>3. Vídeos da auditoria</h2>
+    <div class="evid">Anexe um vídeo de cada região, com 20 a 60 segundos. Os vídeos são obrigatórios para enviar.</div>
+    <div class="field"><label>O caminhão tem piso intermediário?</label><div class="seg" id="fInter"><button data-v="Sim" aria-pressed="false">Sim</button><button data-v="Não" aria-pressed="false">Não</button></div></div>
+    <div id="vSlots"></div>
+    <p class="exp" id="vNote" style="margin:4px 0 0">Os vídeos são comprimidos no próprio celular antes do envio; mantenha esta página aberta até aparecer "Enviado".</p>
+  </section>
+
+  <section class="card"><h2>4. Observações</h2>
+    <textarea id="fObs" rows="3" placeholder="Algo a registrar sobre a lavagem ou o caminhão"></textarea>
+  </section>
+
+  <section class="card"><h2>5. Resultado do checklist</h2>
+    <div id="verdict" class="verdict pend"></div>
+    <p class="exp" style="margin:0">A aprovação final (autorizar ou não o vazio sanitário) é feita pelo administrador ou pelos aprovadores depois do envio.</p>
+  </section>
+
+  <section class="card"><h2>6. Assinaturas</h2><div id="sigs"></div></section>
+
+  <div class="msg" id="msg"></div>
+  <button class="btn" id="bSave">Enviar auditoria</button>
+  <button class="btn ghost" id="bClear">Limpar formulário</button>
+  <p class="note">A auditoria enviada fica aguardando a aprovação do administrador ou dos aprovadores.</p>
+</main>
+
+<main id="vOk" class="wrap" hidden>
+  <section class="card" style="margin-top:24px;text-align:center"><div style="font-size:44px;color:var(--ok)">✓</div><h2>Auditoria enviada</h2>
+  <p id="okTxt" class="exp" style="font-size:15px"></p>
+  <button class="btn" id="bNova">Fazer nova auditoria</button></section>
+</main>
+
+<main id="vLogin" class="wrap" hidden>
+  <section class="card" style="margin-top:24px"><h2>Área do aprovador</h2>
+    <p class="exp" style="margin:0 0 12px">Acesso para o administrador e os aprovadores cadastrados. Motoristas não precisam entrar.</p>
+    <form id="fLogin"><div class="field"><label for="lEmail">E-mail</label><input id="lEmail" type="email" autocomplete="username" required></div>
+    <div class="field"><label for="lSenha">Senha</label><input id="lSenha" type="password" autocomplete="current-password" required></div>
+    <div class="msg" id="lMsg"></div><button class="btn" type="submit" id="bLogin">Entrar</button></form>
+    <p class="exp">Esqueceu a senha? Peça ao administrador para redefinir na aba Aprovadores.</p>
+    <button class="btn ghost" id="bVoltar">Voltar para a auditoria</button>
+  </section>
+</main>
+
+<main id="vSenha" class="wrap" hidden>
+  <section class="card" style="margin-top:24px"><h2>Crie sua senha</h2>
+    <p class="exp" style="margin:0 0 12px">No primeiro acesso, troque a senha temporária por uma senha só sua (mínimo 8 caracteres).</p>
+    <form id="fSenha"><div class="field"><label for="sNova">Nova senha</label><input id="sNova" type="password" autocomplete="new-password" minlength="8" required></div>
+    <div class="field"><label for="sConf">Repita a nova senha</label><input id="sConf" type="password" autocomplete="new-password" minlength="8" required></div>
+    <div class="msg" id="sMsg"></div><button class="btn" type="submit">Salvar senha</button></form>
+  </section>
+</main>
+
+<main id="vHist" class="wrap" hidden>
+  <div class="field" style="margin-top:16px"><label for="fBusca">Buscar por placa, motorista, lavador ou granja</label><input id="fBusca" type="search" autocomplete="off"></div>
+  <div class="seg3" id="fSt" style="margin-bottom:12px"><button data-v="" aria-pressed="true">Todas</button><button data-v="pend" aria-pressed="false">Aguardando</button><button data-v="dec" aria-pressed="false">Decididas</button></div>
+  <ul class="hist" id="hList"></ul>
+  <div id="hDet" hidden></div>
+</main>
+
+<main id="vRel" class="wrap" hidden>
+  <div class="ctl">
+    <div class="seg3" id="rBy"><button data-v="motorista" aria-pressed="true">Por motorista</button><button data-v="placa" aria-pressed="false">Por placa</button><button data-v="granja" aria-pressed="false">Por granja</button></div>
+    <div class="field" style="margin:0"><label for="rPer">Período (data da lavação)</label><select id="rPer"><option value="30">Últimos 30 dias</option><option value="90" selected>Últimos 90 dias</option><option value="365">Últimos 12 meses</option><option value="0">Todo o histórico</option></select></div>
+  </div>
+  <div class="kpis" id="rKpi"></div>
+  <h2 id="rTitle">Por motorista</h2>
+  <div id="rGroups"></div>
+  <section class="card"><h2>Itens com mais não conformidades</h2><div id="rNc"></div></section>
+  <button class="btn ghost" id="bCsv">Baixar planilha do período (CSV)</button>
+  <p class="note">Vazio sanitário = tempo entre a lavação e o embarque previsto da próxima carga. Toque num grupo para ver as auditorias.</p>
+</main>
+
+<main id="vApr" class="wrap" hidden>
+  <section class="card"><h2>Aprovadores</h2>
+    <p class="exp" style="margin:0 0 10px">Quem está nesta lista vê o histórico e os relatórios, aprova auditorias e cadastra outros aprovadores.</p>
+    <ul class="hist" id="aList"></ul>
+  </section>
+  <section class="card"><h2>Cadastrar ou redefinir senha</h2>
+    <form id="fApr"><div class="field"><label for="aNome">Nome</label><input id="aNome" required></div>
+    <div class="field"><label for="aEmail">E-mail</label><input id="aEmail" type="email" required></div>
+    <div class="field"><label for="aSenha">Senha temporária</label><input id="aSenha" required minlength="8"></div>
+    <div class="msg" id="aMsg"></div><button class="btn" type="submit">Salvar aprovador</button></form>
+    <p class="exp">Passe o e-mail e a senha temporária para a pessoa. No primeiro acesso ela cria a própria senha. Use o mesmo formulário para redefinir a senha de quem esqueceu.</p>
+  </section>
+</main>
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+{
+const SB_URL='https://kkxrapatzfgtyoegwtqe.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtreHJhcGF0emZndHlvZWd3dHFlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMzM4MDMsImV4cCI6MjExMTcwOTgwM30.L48j7aBQt739TBvEybVRYOW8jZv6oPEvSZEnLwPFHhc';
+const BUCKET='videos-auditoria';
+const sb=window.supabase&&window.supabase.createClient?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,storageKey:'dna-vs-auth'}}):null;
+
+const SECS=[
+ {k:'cab',t:'Cabine e equipe',q:[['A cabine foi fumigada?','Sim'],['O material usado nas entregas, roupas e botas foram lavados e desinfetados?','Sim'],['Após a fumigação, algum material ou roupa/calçado contaminado entrou na cabine?','Não']]},
+ {k:'lat',t:'Laterais do caminhão',q:[['A lateral direita do caminhão possui fezes ou outro tipo de matéria orgânica?','Não'],['A lateral esquerda do caminhão possui fezes ou outro tipo de matéria orgânica?','Não']]},
+ {k:'sup',t:'Piso superior',q:[['A parte superior do piso tem acúmulo de água?','Não'],['A parte superior do piso tem algum tipo de matéria orgânica?','Não'],['O portão e o trilho superior têm matéria orgânica?','Não']]},
+ {k:'inf',t:'Piso inferior',q:[['A parte inferior do piso tem acúmulo de água?','Não'],['A parte inferior do piso tem algum tipo de matéria orgânica?','Não'],['O portão e o trilho inferior têm matéria orgânica?','Não']]},
+ {k:'car',t:'Carroceria, teto e rampa',q:[['As grades e os cantos do caminhão têm matéria orgânica?','Não'],['O teto tem sujidade?','Não'],['A rampa, ao ser movimentada, tem matéria orgânica?','Não']]},
+ {k:'lav',t:'Processo de lavagem',q:[['O lavador usou a diluição correta do detergente e do desinfetante?','Sim'],['Algum caminhão estava sendo lavado ao lado ao mesmo tempo?','Não']]},
+ {k:'cha',t:'Chassi',q:[['O chassi, a parte inferior do assoalho, as longarinas, o eixo, as rodas e os estepes estão limpos?','Sim']]}
+];
+const Q=[];SECS.forEach(s=>s.q.forEach(([t,e])=>{Q.push({n:Q.length+1,t,e,s:s.k})}));
+const SIGN=[['aud','Responsável pela auditoria'],['mot','Motorista'],['lav','Lavador']];
+const PEND='Aguardando aprovação';
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uuid=()=>(crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)}));
+const toast=t=>{const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2800)};
+const pc=v=>v==='Autorizado'?'ok':v===PEND?'wait':'nc';
+
+/* ---------- state ---------- */
+let st=blank();
+function blank(){const d=new Date(),p=n=>String(n).padStart(2,'0');return{auditId:uuid(),data:`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`,hora:`${p(d.getHours())}:${p(d.getMinutes())}`,mot:'',placa:'',lav:'',carga:'',granjaSel:'',granja:'',temInter:'',vid:{},embData:'',embHora:'',ans:{},obs:'',sig:{}}}
+try{const s=JSON.parse(localStorage.getItem('vs-draft2')||'null');if(s&&s.ans&&s.auditId)st=Object.assign(blank(),s)}catch(e){}
+try{const m=JSON.parse(localStorage.getItem('vs-me')||'null');if(m){if(!st.mot)st.mot=m.mot||'';if(!st.placa)st.placa=m.placa||''}}catch(e){}
+const saveDraft=()=>{try{localStorage.setItem('vs-draft2',JSON.stringify(st))}catch(e){}};
+
+/* ---------- checklist ---------- */
+$('secs').innerHTML=SECS.map((s,i)=>`<section class="card" id="s-${s.k}"><div class="sechead"><h2 style="margin:0">${i===0?'2. Auditoria · ':''}${s.t}</h2><span class="pill" id="pl-${s.k}"></span></div>${i===0?'<p class="exp" style="margin:0 0 8px">Responda Sim ou Não. A conformidade é preenchida automaticamente.</p>':''}${Q.filter(q=>q.s===s.k).map(q=>`<div class="q" id="q${q.n}"><div class="qh"><span class="qn">${q.n}</span><div><div class="qt">${q.t}</div><div class="exp cf" id="cf${q.n}">Conformidade: pendente</div></div></div><div class="yn"><button data-q="${q.n}" data-v="Sim" class="${q.e==='Sim'?'good':'bad'}" aria-pressed="false">Sim</button><button data-q="${q.n}" data-v="Não" class="${q.e==='Não'?'good':'bad'}" aria-pressed="false">Não</button></div></div>`).join('')}</section>`).join('');
+$('secs').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;const n=b.dataset.q;st.ans[n]=st.ans[n]===b.dataset.v?undefined:b.dataset.v;if(!st.ans[n])delete st.ans[n];update()});
+
+/* truck */
+const Z={cab:'M470 60 h70 q30 0 40 40 l12 50 v28 h-122z',lat:'M60 40 h395 v138 h-395z',sup:'M68 104 h380 v8 h-380z',inf:'M68 168 h380 v6 h-380z',car:'M56 30 h403 v10 h-403z M30 70 l30 -10 v118 l-30 10z',cha:'M40 182 h560 v12 h-560z'};
+(function(){const sl=[];for(let x=76;x<450;x+=22)sl.push(`<rect x="${x}" y="48" width="12" height="50" rx="2" fill="var(--bg)" opacity=".55"/><rect x="${x}" y="118" width="12" height="44" rx="2" fill="var(--bg)" opacity=".55"/>`);
+ const wh=x=>`<circle cx="${x}" cy="200" r="22" fill="var(--ink)"/><circle cx="${x}" cy="200" r="9" fill="var(--panel)"/>`;
+ $('truck').innerHTML=`<path id="z-lat" d="${Z.lat}"/>${sl.join('')}<path id="z-car" d="${Z.car}"/><path id="z-sup" d="${Z.sup}"/><path id="z-inf" d="${Z.inf}"/><path id="z-cab" d="${Z.cab}"/><path d="M490 72 h44 q16 0 22 28 l4 14 h-70z" fill="var(--bg)" opacity=".7"/><path id="z-cha" d="${Z.cha}"/>${[110,160,500,560].map(wh).join('')}<g id="z-lav" transform="translate(586 18)"><path d="M14 0 C14 0 0 18 0 26 a14 14 0 0 0 28 0 C28 18 14 0 14 0z"/></g><g font-family="Inter" font-size="21" font-weight="600" fill="var(--ink)" style="paint-order:stroke;stroke:var(--panel);stroke-width:4px"><text x="250" y="22" text-anchor="middle">Teto · grades · rampa</text><text x="520" y="52" text-anchor="middle">Cabine</text><text x="578" y="30" text-anchor="end">Lavagem</text><text x="320" y="234" text-anchor="middle">Chassi · rodas · estepes</text></g>`;})();
+
+/* signatures */
+$('sigs').innerHTML=SIGN.map(([k,l])=>`<div class="sig"><div class="sh"><label>${l}</label><button class="link" data-clr="${k}">Limpar</button></div><div class="pad"><canvas id="c-${k}"></canvas><span class="hint" id="h-${k}">Assine com o dedo</span></div></div>`).join('');
+const pads={};
+SIGN.forEach(([k])=>{const c=$('c-'+k),ctx=c.getContext('2d');let drawing=false,dirty=false;
+ const size=()=>{const r=c.getBoundingClientRect();if(!r.width)return;c.width=r.width*2;c.height=r.height*2;ctx.scale(2,2);ctx.lineWidth=2.4;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#10221a';if(st.sig[k]){const im=new Image();im.onload=()=>ctx.drawImage(im,0,0,r.width,r.height);im.src=st.sig[k];$('h-'+k).hidden=true}};
+ const pos=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+ c.addEventListener('pointerdown',e=>{drawing=true;c.setPointerCapture(e.pointerId);const[x,y]=pos(e);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+.1,y+.1);ctx.stroke();$('h-'+k).hidden=true;dirty=true});
+ c.addEventListener('pointermove',e=>{if(!drawing)return;const[x,y]=pos(e);ctx.lineTo(x,y);ctx.stroke()});
+ const end=()=>{if(!drawing)return;drawing=false;if(dirty){st.sig[k]=exportSig(c);saveDraft()}};
+ c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+ pads[k]={size,clear(){ctx.clearRect(0,0,c.width,c.height);delete st.sig[k];dirty=false;$('h-'+k).hidden=false;saveDraft()}};
+ new ResizeObserver(size).observe(c)});
+function exportSig(c){const o=document.createElement('canvas');o.width=360;o.height=Math.round(360*c.height/c.width);const x=o.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,o.width,o.height);x.drawImage(c,0,0,o.width,o.height);return o.toDataURL('image/png')}
+$('sigs').addEventListener('click',e=>{const k=e.target.dataset.clr;if(k)pads[k].clear()});
+
+/* inputs */
+const bind=[['fData','data'],['fHora','hora'],['fMot','mot'],['fPlaca','placa'],['fLav','lav'],['fObs','obs'],['fGranja','granja'],['fEmbData','embData'],['fEmbHora','embHora']];
+bind.forEach(([id,k])=>$(id).addEventListener('input',e=>{st[k]=id==='fPlaca'?e.target.value.toUpperCase():e.target.value;saveDraft();showVazio()}));
+const vazioH=(d,h,ed,eh)=>{if(!d||!h||!ed||!eh)return null;const a=new Date(d+'T'+h),b=new Date(ed+'T'+eh);const x=(b-a)/36e5;return isFinite(x)?Math.round(x*10)/10:null};
+const fmtVz=h=>{if(h==null)return '—';const neg=h<0,a=Math.abs(h),d=Math.floor(a/24),r=Math.round(a-d*24);return (neg?'−':'')+(d?d+' d ':'')+r+' h'};
+const fmtDias=h=>h==null?'—':(h/24).toLocaleString('pt-BR',{maximumFractionDigits:1})+' d';
+function showVazio(){const h=vazioH(st.data,st.hora,st.embData,st.embHora),box=$('vzBox');$('vzVal').textContent=fmtVz(h);box.className='vz'+(h!=null&&h<0?' bad':'');$('vzNote').textContent=h==null?'Sem embarque previsto: o vazio será calculado quando a data for informada.':h<0?'O embarque está antes da lavação. Confira as datas.':`${fmtDias(h)} entre a lavação e o embarque`}
+$('fCarga').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.carga=b.dataset.v;update()});
+$('fGranjaSel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.granjaSel=st.granjaSel===b.dataset.v?'':b.dataset.v;update();if(st.granjaSel==='Outra')$('fGranja').focus()});
+const granjaFinal=()=>st.granjaSel==='Outra'?st.granja.trim():st.granjaSel;
+
+/* ---------- videos ---------- */
+const SLOTS=[['rampa','Rampa'],['sup','Piso superior'],['inter','Piso intermediário'],['inf','Piso inferior'],['long','Longarinas']];
+const VMIN=20,VMAX=60,LIMIT=19*1024*1024;
+const vRun={},vPrev={};let cQueue=Promise.resolve();
+const needSlots=()=>SLOTS.filter(([k])=>k!=='inter'||st.temInter==='Sim');
+$('fInter').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.temInter=b.dataset.v;if(st.temInter!=='Sim')delete st.vid.inter;update()});
+const fmtS=n=>Math.round(n)+' s',fmtMB=b=>(b/1048576).toLocaleString('pt-BR',{maximumFractionDigits:1})+' MB';
+function renderSlots(){const box=$('vSlots');
+ const html=needSlots().map(([k,l])=>{const v=st.vid[k],r=vRun[k];const cls=r&&r.err?'err':v?'ok':'';
+  const status=r&&r.err?esc(r.err):r?esc(r.msg):v?`Enviado · ${fmtS(v.dur)} · ${fmtMB(v.size)}`:'Obrigatório';
+  return `<div class="vs ${cls}" id="vs-${k}"><div class="vh"><b>${l}</b><small>${v?'✓':''}</small></div><div class="st">${status}</div>${r&&!r.err?`<div class="prog"><i style="width:${Math.round((r.p||0)*100)}%"></i></div>`:''}${v&&!r&&vPrev[k]?`<video controls playsinline preload="metadata" src="${vPrev[k]}"></video>`:''}${r&&!r.err?'':`<label class="vbtn ${v?'alt':''}"><input type="file" accept="video/*" data-slot="${k}">${v?'Trocar vídeo':'Gravar ou escolher vídeo'}</label>`}</div>`});
+ const want=needSlots().map(([k])=>k);[...box.children].forEach(el=>{if(!want.includes(el.id.slice(3)))el.remove()});
+ want.forEach((k,i)=>{const h=html[i];let el=$('vs-'+k);if(el&&el.dataset.sig===h)return;const t=document.createElement('div');t.innerHTML=h;const n=t.firstElementChild;n.dataset.sig=h;
+  if(el)el.replaceWith(n);else{const nxt=want.slice(i+1).map(x=>$('vs-'+x)).find(Boolean);box.insertBefore(n,nxt||null)}});
+}
+$('vSlots').addEventListener('change',e=>{const i=e.target.closest('input[data-slot]');if(!i||!i.files[0])return;handleVideo(i.dataset.slot,i.files[0])});
+const setRun=(k,o,light)=>{if(o)vRun[k]=Object.assign(vRun[k]||{},o);else delete vRun[k];const el=$('vs-'+k);if(light&&el&&el.querySelector('.prog')){el.querySelector('.st').textContent=vRun[k].msg;el.querySelector('.prog i').style.width=Math.round(vRun[k].p*100)+'%';return}renderSlots()};
+function probe(file){return new Promise((res,rej)=>{const v=document.createElement('video');v.preload='metadata';v.muted=true;v.playsInline=true;const u=URL.createObjectURL(file);
+ const t=setTimeout(()=>rej(new Error('Não foi possível ler este vídeo.')),15000);
+ v.onloadedmetadata=()=>{clearTimeout(t);if(!isFinite(v.duration)){v.currentTime=1e7;v.ontimeupdate=()=>{v.ontimeupdate=null;res({v,u,dur:v.duration})};return}res({v,u,dur:v.duration})};
+ v.onerror=()=>{clearTimeout(t);rej(new Error('Formato de vídeo não suportado neste aparelho.'))};v.src=u})}
+function pickMime(){const c=['video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];return c.find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||''}
+function compress(k,v,dur){return new Promise((res,rej)=>{
+ const mime=pickMime();if(!mime||!HTMLCanvasElement.prototype.captureStream)return rej(new Error('Este aparelho não consegue comprimir o vídeo. Grave em resolução menor (720p) e tente de novo.'));
+ const sc=Math.min(1,480/Math.max(v.videoWidth,v.videoHeight)),W=Math.round(v.videoWidth*sc/2)*2,H=Math.round(v.videoHeight*sc/2)*2;
+ const c=document.createElement('canvas');c.width=W;c.height=H;const ctx=c.getContext('2d');
+ const stream=c.captureStream(24),rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:600000}),chunks=[];
+ rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+ rec.onstop=()=>{const type=mime.startsWith('video/mp4')?'video/mp4':'video/webm';res(new Blob(chunks,{type}))};
+ let done=false;const draw=()=>{if(done)return;ctx.drawImage(v,0,0,W,H);setRun(k,{p:v.currentTime/dur,msg:`Comprimindo… ${Math.round(v.currentTime/dur*100)}%`},true);
+  if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(draw);else requestAnimationFrame(draw)};
+ v.onended=()=>{done=true;setTimeout(()=>rec.stop(),200)};
+ v.onerror=()=>{done=true;try{rec.stop()}catch(e){}rej(new Error('Falha ao ler o vídeo durante a compressão.'))};
+ v.currentTime=0;v.muted=true;v.playsInline=true;Object.assign(v.style,{position:'fixed',left:'-10px',top:'0',width:'2px',height:'2px',opacity:'0.01'});document.body.appendChild(v);
+ rec.start(1000);v.play().then(draw).catch(()=>{done=true;try{rec.stop()}catch(e){}rej(new Error('O aparelho bloqueou a reprodução do vídeo. Tente de novo.'))});
+}).finally(()=>{v.remove()})}
+async function handleVideo(k,file){
+ if(!sb){setRun(k,{err:'Sem conexão com o servidor. Verifique a internet e recarregue a página.'});return}
+ setRun(k,{p:0,msg:'Lendo o vídeo…',err:null});let pr;
+ try{pr=await probe(file)}catch(e){setRun(k,{err:e.message});return}
+ const dur=pr.dur;
+ if(dur<VMIN-0.5||dur>VMAX+0.5){URL.revokeObjectURL(pr.u);setRun(k,{err:`O vídeo tem ${fmtS(dur)}. Ele precisa ter entre ${VMIN} e ${VMAX} segundos.`});return}
+ let blob=file,type=(file.type||'').split(';')[0];
+ try{
+  if(!(type==='video/mp4'||type==='video/webm')||file.size>dur*90000){setRun(k,{p:0,msg:'Na fila para comprimir…'});const prev=cQueue;let rel;cQueue=new Promise(r=>rel=r);try{await prev;setRun(k,{p:0,msg:'Comprimindo… 0%'});blob=await compress(k,pr.v,dur)}finally{rel()}type=blob.type}
+  if(blob.size>LIMIT)throw new Error('Mesmo comprimido, o vídeo ficou grande demais. Grave em resolução menor e tente de novo.');
+  setRun(k,{p:1,msg:'Enviando…'});
+  const path=`${st.auditId}/${k}-${Date.now().toString(36)}.${type==='video/webm'?'webm':'mp4'}`;
+  let r=await sb.storage.from(BUCKET).upload(path,blob,{contentType:type,upsert:false});
+  if(r.error){await new Promise(x=>setTimeout(x,1500));r=await sb.storage.from(BUCKET).upload(path,blob,{contentType:type,upsert:false})}
+  if(r.error)throw new Error('Falha no envio do vídeo. Verifique a internet e tente de novo.');
+  if(vPrev[k])URL.revokeObjectURL(vPrev[k]);vPrev[k]=URL.createObjectURL(blob);
+  st.vid[k]={path,dur:Math.round(dur*10)/10,size:blob.size};setRun(k,null);saveDraft();update();
+ }catch(e){setRun(k,{err:(e&&e.message)||'Falha no envio. Tente de novo.'})}
+ finally{URL.revokeObjectURL(pr.u)}
+}
+
+/* ---------- update ---------- */
+const stat=a=>{const ok=Q.filter(q=>a[q.n]===q.e),nc=Q.filter(q=>a[q.n]&&a[q.n]!==q.e);return{ok,nc,done:ok.length+nc.length}};
+function update(){
+ bind.forEach(([id,k])=>{if($(id).value!==st[k])$(id).value=st[k]});
+ [...$('fInter').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.temInter));renderSlots();
+ [...$('fCarga').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.carga));
+ [...$('fGranjaSel').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.granjaSel));$('fGranja').hidden=st.granjaSel!=='Outra';
+ Q.forEach(q=>{const a=st.ans[q.n],el=$('q'+q.n);el.className='q'+(a?(a===q.e?' ok':' nc'):'');el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===a));const cf=$('cf'+q.n);cf.className='exp cf'+(a?(a===q.e?' ok':' nc'):'');cf.textContent=a?(a===q.e?'Conforme':'Não conforme'):'Conformidade: pendente'});
+ const S=stat(st.ans);
+ $('pCount').textContent=`${S.done} de ${Q.length} respondidas`;
+ $('pNc').textContent=S.nc.length?`${S.nc.length} não conforme${S.nc.length>1?'s':''}`:'';$('pNc').style.color='var(--nc)';
+ $('mOk').style.width=S.ok.length/Q.length*100+'%';$('mNc').style.width=S.nc.length/Q.length*100+'%';
+ SECS.forEach(s=>{const qs=Q.filter(q=>q.s===s.k),ans=qs.filter(q=>st.ans[q.n]),bad=ans.filter(q=>st.ans[q.n]!==q.e);
+  const cls=bad.length?'nc':ans.length===qs.length?'ok':'';const pl=$('pl-'+s.k);pl.className='pill '+cls;pl.textContent=bad.length?`${bad.length} não conforme`:ans.length===qs.length?'Conforme':`${ans.length}/${qs.length}`;
+  const p=$('z-'+s.k);if(p)p.setAttribute('fill',bad.length?'var(--nc)':ans.length===qs.length?'var(--ok)':'var(--zone)')});
+ const v=$('verdict');
+ if(S.done<Q.length){v.className='verdict pend';v.innerHTML=`<strong>${Q.length-S.done} ite${Q.length-S.done>1?'ns':'m'} sem resposta</strong>${S.nc.length?`<ul>${S.nc.map(q=>`<li>${q.n}. ${esc(q.t)}</li>`).join('')}</ul>`:''}`}
+ else if(!S.nc.length){v.className='verdict ok';v.innerHTML='<strong>Todos os itens conformes</strong>Sugestão para o aprovador: autorizar o vazio sanitário.'}
+ else{v.className='verdict nc';v.innerHTML=`<strong>${S.nc.length} não conformidade${S.nc.length>1?'s':''}</strong>Sugestão para o aprovador: não autorizar o vazio sanitário.<ul>${S.nc.map(q=>`<li>${q.n}. ${esc(q.t)}</li>`).join('')}</ul>`}
+ saveDraft();showVazio();
+}
+update();
+
+/* ---------- send ---------- */
+$('bSave').addEventListener('click',async()=>{
+ const S=stat(st.ans),miss=[];
+ if(!st.mot.trim())miss.push('motorista');if(!st.placa.trim())miss.push('placa');if(!st.lav.trim())miss.push('lavador');if(!st.carga)miss.push('tipo da carga');
+ if(st.granjaSel==='Outra'&&!st.granja.trim())miss.push('nome da granja');if(!!st.embData!==!!st.embHora)miss.push(st.embData?'hora do embarque':'data do embarque');
+ if(!st.temInter)miss.push('piso intermediário (sim/não)');
+ if(Object.keys(vRun).some(k=>!vRun[k].err)){$('msg').textContent='Aguarde terminar o envio dos vídeos.';return}
+ {const fv=needSlots().filter(([k])=>!st.vid[k]).map(([,l])=>l);if(fv.length)miss.push('vídeo: '+fv.join(', '))}
+ if(S.done<Q.length)miss.push(`${Q.length-S.done} pergunta(s)`);
+ if(!st.sig.aud)miss.push('assinatura do responsável');
+ if(miss.length){$('msg').textContent='Falta preencher: '+miss.join(', ')+'.';return}
+ const vzH=vazioH(st.data,st.hora,st.embData,st.embHora);if(vzH!=null&&vzH<0){$('msg').textContent='O embarque previsto está antes da lavação. Confira as datas.';return}
+ if(!sb){$('msg').textContent='Sem conexão com o servidor. Verifique a internet e recarregue a página.';return}
+ $('msg').textContent='';
+ const row={id:st.auditId,data_lavacao:st.data,hora_lavacao:st.hora,motorista:st.mot.trim(),placa:st.placa.trim().toUpperCase(),lavador:st.lav.trim(),tipo_carga:st.carga,
+  granja_proxima_carga:granjaFinal()||null,embarque_data:st.embData||null,embarque_hora:st.embHora||null,vazio_horas:vzH,
+  resultado_sugerido:S.nc.length?'Não autorizado':'Autorizado',nao_conformes:S.nc.map(q=>q.n),respostas:Object.fromEntries(Q.map(q=>[q.n,st.ans[q.n]])),
+  observacoes:st.obs.trim()||null,piso_intermediario:st.temInter==='Sim',videos:Object.fromEntries(needSlots().map(([k])=>[k,st.vid[k]])),assinaturas:st.sig};
+ $('bSave').disabled=true;$('bSave').textContent='Enviando…';
+ const {error}=await sb.from('auditorias').insert(row);
+ $('bSave').disabled=false;$('bSave').textContent='Enviar auditoria';
+ if(error){$('msg').textContent=/duplicate|23505/.test(error.message+error.code)?'Esta auditoria já foi enviada.':'Não foi possível enviar ('+(error.message||'erro')+'). Seus dados continuam no formulário; tente de novo.';return}
+ try{localStorage.setItem('vs-me',JSON.stringify({mot:row.motorista,placa:row.placa}))}catch(e){}
+ $('okTxt').textContent=`Placa ${row.placa} · ${row.data_lavacao.split('-').reverse().join('/')} ${row.hora_lavacao}. O aprovador vai analisar os vídeos e as respostas. Código: ${row.id.slice(0,8).toUpperCase()}`;
+ Object.values(vPrev).forEach(u=>URL.revokeObjectURL(u));for(const k in vPrev)delete vPrev[k];
+ st=blank();try{const m=JSON.parse(localStorage.getItem('vs-me')||'null');if(m){st.mot=m.mot;st.placa=m.placa}}catch(e){}
+ Object.values(pads).forEach(p=>p.clear());update();show('ok');window.scrollTo({top:0});
+ if(isAdm)loadRows();
+});
+$('bNova').onclick=()=>show('nova');
+let clearArm=0;
+$('bClear').addEventListener('click',()=>{if(Date.now()-clearArm>3000){clearArm=Date.now();$('bClear').textContent='Toque de novo para confirmar';setTimeout(()=>$('bClear').textContent='Limpar formulário',3000);return}
+ st=blank();Object.values(pads).forEach(p=>p.clear());update();$('bClear').textContent='Limpar formulário';clearArm=0;window.scrollTo({top:0})});
+
+/* ---------- auth ---------- */
+let me=null,isAdm=false,rows=[],selected=null;
+function setTabs(){['tHist','tRel','tApr'].forEach(t=>$(t).hidden=!isAdm);$('bConta').textContent=me?'Sair ('+me.email.split('@')[0]+')':'Área do aprovador'}
+async function refreshSession(){if(!sb){setTabs();return}
+ const {data}=await sb.auth.getSession();const u=data&&data.session&&data.session.user;me=u?{email:u.email,id:u.id,meta:u.user_metadata||{}}:null;isAdm=false;
+ if(me){if(me.meta.trocar_senha){setTabs();show('senha');return}
+  const r=await sb.from('aprovadores').select('email').eq('email',me.email.toLowerCase()).maybeSingle();isAdm=!!(r.data);
+  if(!isAdm)toast('Este e-mail não está na lista de aprovadores.');}
+ setTabs();if(isAdm)loadRows();}
+$('bConta').onclick=async()=>{if(me){await sb.auth.signOut();me=null;isAdm=false;rows=[];setTabs();show('nova');toast('Você saiu da área do aprovador')}else show('login')};
+$('bVoltar').onclick=()=>show('nova');
+$('fLogin').addEventListener('submit',async e=>{e.preventDefault();if(!sb){$('lMsg').textContent='Sem conexão com o servidor.';return}
+ $('bLogin').disabled=true;$('lMsg').textContent='';
+ const {error}=await sb.auth.signInWithPassword({email:$('lEmail').value.trim().toLowerCase(),password:$('lSenha').value});
+ $('bLogin').disabled=false;if(error){$('lMsg').textContent='E-mail ou senha incorretos.';return}
+ $('lSenha').value='';await refreshSession();if(me&&!me.meta.trocar_senha)show(isAdm?'hist':'nova')});
+$('fSenha').addEventListener('submit',async e=>{e.preventDefault();const a=$('sNova').value,b=$('sConf').value;
+ if(a.length<8){$('sMsg').textContent='A senha precisa ter pelo menos 8 caracteres.';return}if(a!==b){$('sMsg').textContent='As senhas não são iguais.';return}
+ const {error}=await sb.auth.updateUser({password:a,data:{trocar_senha:false}});if(error){$('sMsg').textContent='Não foi possível salvar: '+error.message;return}
+ $('sNova').value=$('sConf').value='';toast('Senha criada');await refreshSession();show(isAdm?'hist':'nova')});
+
+/* ---------- admin data ---------- */
+const fmtD=d=>d?String(d).slice(0,10).split('-').reverse().join('/'):'';
+const hm=t=>t?String(t).slice(0,5):'';
+function fromDb(r){return{id:r.id,data:r.data_lavacao,hora:hm(r.hora_lavacao),motorista:r.motorista,placa:r.placa,lavador:r.lavador,carga:r.tipo_carga,granjaProximaCarga:r.granja_proxima_carga,embarqueData:r.embarque_data,embarqueHora:hm(r.embarque_hora),
+ vazioHoras:r.vazio_horas==null?null:+r.vazio_horas,respostas:r.respostas||{},naoConformes:r.nao_conformes||[],pisoIntermediario:r.piso_intermediario,videos:r.videos||{},observacoes:r.observacoes,
+ resultado:r.resultado==='Autorizado'||r.resultado==='Não autorizado'?r.resultado:PEND,resultadoSugerido:r.resultado_sugerido,assinaturas:r.assinaturas||{},createdAt:Date.parse(r.criado_em),videosExcluidosEm:r.videos_excluidos_em,
+ _apr:r.aprovado_em?{por:r.aprovado_por,em:Date.parse(r.aprovado_em),motivo:r.motivo_aprovacao}:null}}
+let loading=false;
+async function loadRows(){if(!sb||!isAdm||loading)return;loading=true;
+ const {data,error}=await sb.from('auditorias').select('*').order('criado_em',{ascending:false}).limit(2000);loading=false;
+ if(error){renderList('Não foi possível carregar o histórico agora.');return}
+ rows=(data||[]).map(fromDb);renderList();if(selected&&!$('hDet').hidden)openDet(selected,true)}
+function setBadge(){const n=rows.filter(r=>r.resultado===PEND).length;$('tHist').innerHTML='Histórico'+(n?`<span class="badge">${n}</span>`:'')}
+function renderList(err){
+ setBadge();renderRel();
+ const term=$('fBusca').value.trim().toLowerCase();const fs=($('fSt').querySelector('[aria-pressed=true]')||{}).dataset?.v||'';
+ const list=rows.filter(r=>(!fs||(fs==='pend')===(r.resultado===PEND))).filter(r=>!term||[r.placa,r.motorista,r.lavador,r.granjaProximaCarga].join(' ').toLowerCase().includes(term));
+ $('hList').innerHTML=err?`<li class="empty">${esc(err)}</li>`:list.length?list.map(r=>`<li><button data-id="${esc(r.id)}"><span class="pl">${esc(r.placa)}</span><span class="pill ${pc(r.resultado)}">${esc(r.resultado)}</span><span class="sub">${esc(fmtD(r.data))} ${esc(r.hora)} · ${esc(r.motorista)}${r.vazioHoras!=null?` · vazio ${esc(fmtVz(r.vazioHoras))}`:''}${r.naoConformes.length?` · ${r.naoConformes.length} NC`:''}</span></button></li>`).join(''):`<li class="empty">${rows.length?'Nada encontrado.':'Nenhuma auditoria enviada ainda.'}</li>`;
+}
+$('fBusca').addEventListener('input',()=>renderList());
+$('fSt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...$('fSt').children].forEach(x=>x.setAttribute('aria-pressed',x===b));renderList()});
+$('hList').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b)openDet(b.dataset.id)});
+const okImg=s=>typeof s==='string'&&s.startsWith('data:image/png;base64,')?s:'';
+const GR=['Hartos (DF)','Magiana (MT)','Copagri (SC)'];
+function openDet(id,keepScroll){const r=rows.find(x=>x.id===id);if(!r)return;selected=id;
+ const nc=new Set(r.naoConformes),hasNc=r.naoConformes.length>0,g=r.granjaProximaCarga||'';
+ const vids=SLOTS.filter(([k])=>r.videos[k]&&r.videos[k].path);
+ $('hDet').innerHTML=`<div class="rep"><button class="link" id="bBack" style="margin:12px 0 0 -6px">← Voltar ao histórico</button>
+ <section class="card"><div class="sechead"><h2 style="margin:0">${esc(r.placa)}</h2><span class="pill ${pc(r.resultado)}">${esc(r.resultado)}</span></div>
+ <dl><dt>Lavação</dt><dd>${esc(fmtD(r.data))} às ${esc(r.hora)}</dd><dt>Motorista</dt><dd>${esc(r.motorista)}</dd><dt>Lavador</dt><dd>${esc(r.lavador)}</dd><dt>Carga</dt><dd>${esc(r.carga)}</dd><dt>Próxima carga</dt><dd>${esc(g||'—')}</dd><dt>Embarque</dt><dd>${r.embarqueData?esc(fmtD(r.embarqueData))+' às '+esc(r.embarqueHora):'—'}</dd><dt>Vazio sanitário</dt><dd>${esc(fmtVz(r.vazioHoras))}${r.vazioHoras!=null?' ('+esc(fmtDias(r.vazioHoras))+')':''}</dd><dt>Piso intermediário</dt><dd>${r.pisoIntermediario?'Sim':'Não'}</dd><dt>Código</dt><dd>${esc(r.id.slice(0,8).toUpperCase())}</dd></dl>
+ ${r.resultadoSugerido?`<p style="margin:12px 0 0"><b>Sugestão do checklist:</b> ${esc(r.resultadoSugerido)}</p>`:''}${r._apr&&r._apr.motivo?`<p style="margin:12px 0 0"><b>Motivo:</b> ${esc(r._apr.motivo).replace(/\n/g,'<br>')}</p>`:''}${r.observacoes?`<p style="margin:12px 0 0"><b>Observações:</b> ${esc(r.observacoes)}</p>`:''}
+ <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600;color:var(--brand)">${r.embarqueData?'Alterar próxima carga':'Informar próxima carga'}</summary><div class="field" style="margin-top:10px"><label for="eGr">Granja de origem</label><select id="eGr">${['','Hartos (DF)','Magiana (MT)','Copagri (SC)','Outra'].map(o=>`<option value="${esc(o)}" ${(GR.includes(g)?g:(g?'Outra':''))===o?'selected':''}>${o||'Não informada'}</option>`).join('')}</select><input id="eGrO" placeholder="Nome da granja" style="margin-top:8px" value="${esc(GR.includes(g)?'':g)}" ${GR.includes(g)||!g?'hidden':''}></div><div class="two"><div class="field"><label for="eData">Data</label><input id="eData" type="date" value="${esc(r.embarqueData||'')}"></div><div class="field"><label for="eHora">Hora</label><input id="eHora" type="time" value="${esc(r.embarqueHora||'')}"></div></div><button class="btn ghost" id="bEmb" style="margin:0">Salvar próxima carga</button></details></section>
+ <section class="apr" id="aprBox"><h2>Aprovação</h2>${r._apr?`<p style="margin:0 0 10px">${r.resultado==='Autorizado'?'<b style="color:var(--ok)">Autorizado</b>':'<b style="color:var(--nc)">Não autorizado</b>'} por ${esc(r._apr.por||'')} em ${esc(new Date(r._apr.em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}))}</p><details><summary style="cursor:pointer;font-weight:600;color:var(--brand)">Refazer aprovação</summary>`:'<p class="exp" style="margin:0 0 10px">Revise os vídeos e as respostas e decida.</p>'}
+  ${hasNc?`<p class="exp" style="margin:0 0 10px;color:var(--nc);font-weight:600">Há ${r.naoConformes.length} não conformidade(s): o vazio sanitário não pode ser autorizado.</p>`:''}
+  <div class="field"><label for="aMot">Motivo / comentário${hasNc?'':' (obrigatório para não autorizar)'}</label><textarea id="aMot" rows="3">${esc(r._apr?r._apr.motivo||'':r.naoConformes.map(n=>'Item '+n+': '+(Q[n-1]?Q[n-1].t:'')).join('\n'))}</textarea></div>
+  <div class="two"><button class="btn" id="bAut" style="margin:0;background:var(--ok)" ${hasNc?'disabled':''}>Autorizar</button><button class="btn" id="bNao" style="margin:0;background:var(--nc)">Não autorizar</button></div>${r._apr?'</details>':''}</section>
+ ${r.videosExcluidosEm?`<section class="card"><h2>Vídeos</h2><p class="exp" style="margin:0">Vídeos excluídos em ${esc(new Date(r.videosExcluidosEm).toLocaleDateString('pt-BR'))} (prazo de 60 dias para liberar espaço).</p></section>`:vids.length?`<section class="card"><h2>Vídeos</h2><div class="vids">${vids.map(([k,l])=>`<div><div class="vh" style="margin-bottom:6px"><b>${l}</b><small>${esc(fmtS(r.videos[k].dur||0))}</small></div><video controls playsinline preload="metadata" data-path="${esc(r.videos[k].path)}"></video></div>`).join('')}</div></section>`:''}
+ <section class="card"><h2>Respostas</h2><table>${Q.map(q=>`<tr><td>${q.n}. ${esc(q.t)}</td><td class="${nc.has(q.n)?'r':'g'}">${esc(r.respostas[q.n]||'—')}</td></tr>`).join('')}</table></section>
+ <section class="card"><h2>Assinaturas</h2><div class="sigs">${SIGN.map(([k,l])=>`<div>${okImg(r.assinaturas[k])?`<img alt="Assinatura" src="${okImg(r.assinaturas[k])}">`:'<div style="height:70px;border-bottom:1px solid var(--line)"></div>'}<div>${l}</div></div>`).join('')}</div></section>
+ <button class="btn danger" id="bDel">Excluir auditoria</button></div>`;
+ $('hList').hidden=true;$('fSt').hidden=true;$('hDet').hidden=false;$('fBusca').parentElement.hidden=true;if(!keepScroll)window.scrollTo({top:0});
+ const vEls=[...$('hDet').querySelectorAll('video[data-path]')];
+ if(vEls.length)sb.storage.from(BUCKET).createSignedUrls(vEls.map(v=>v.dataset.path),3600).then(({data})=>{(data||[]).forEach((d,i)=>{if(d&&d.signedUrl&&/^https:\/\//.test(d.signedUrl))vEls[i].src=d.signedUrl})});
+ $('bBack').onclick=back;let arm=0;
+ $('eGr').onchange=()=>{$('eGrO').hidden=$('eGr').value!=='Outra'};
+ $('bEmb').onclick=async()=>{const ed=$('eData').value,eh=$('eHora').value;if(!!ed!==!!eh){toast('Informe data e hora do embarque');return}const h=vazioH(r.data,r.hora,ed,eh);if(h!=null&&h<0){toast('Embarque antes da lavação');return}
+  const gv=$('eGr').value,gr=gv==='Outra'?$('eGrO').value.trim():gv;if(gv==='Outra'&&!gr){toast('Informe o nome da granja');return}
+  const {error}=await sb.from('auditorias').update({granja_proxima_carga:gr||null,embarque_data:ed||null,embarque_hora:eh||null,vazio_horas:h}).eq('id',r.id);
+  if(error){toast('Sem permissão para alterar');return}toast('Próxima carga atualizada');loadRows()};
+ const decide=async res=>{const mot=$('aMot').value.trim();if(res==='Não autorizado'&&!mot){toast('Escreva o motivo');$('aMot').focus();return}
+  const {error}=await sb.from('auditorias').update({resultado:res,motivo_aprovacao:mot||null,aprovado_por:me.email,aprovado_em:new Date().toISOString()}).eq('id',r.id);
+  if(error){toast('Sem permissão para aprovar');return}toast(res==='Autorizado'?'Vazio sanitário autorizado':'Registrado: não autorizado');loadRows()};
+ $('bAut').onclick=()=>decide('Autorizado');$('bNao').onclick=()=>decide('Não autorizado');
+ $('bDel').onclick=async()=>{if(Date.now()-arm>3000){arm=Date.now();$('bDel').textContent='Toque de novo para excluir';return}
+  const paths=Object.values(r.videos).map(v=>v&&v.path).filter(Boolean);if(paths.length)await sb.storage.from(BUCKET).remove(paths);
+  const {error}=await sb.from('auditorias').delete().eq('id',r.id);if(error){toast('Sem permissão para excluir');return}toast('Auditoria excluída');back();loadRows()};
+}
+function back(){selected=null;$('hDet').hidden=true;$('hList').hidden=false;$('fSt').hidden=false;$('fBusca').parentElement.hidden=false}
+
+/* ---------- reports ---------- */
+let rBy='motorista',openGrp=null;
+const KEY={motorista:r=>r.motorista,placa:r=>r.placa,granja:r=>r.granjaProximaCarga};
+const LBL={motorista:'Por motorista',placa:'Por placa',granja:'Por granja da próxima carga'};
+$('rBy').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rBy=b.dataset.v;openGrp=null;[...$('rBy').children].forEach(x=>x.setAttribute('aria-pressed',x===b));renderRel()});
+$('rPer').addEventListener('change',()=>renderRel());
+const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const periodRows=()=>{const days=+$('rPer').value,lim=days?Date.now()-days*864e5:0;return rows.filter(r=>!lim||new Date((r.data||'')+'T00:00')>=lim)};
+function renderRel(){
+ const R=periodRows();
+ const aut=R.filter(r=>r.resultado==='Autorizado').length,vz=R.map(r=>r.vazioHoras).filter(h=>typeof h==='number'),ncT=R.reduce((s,r)=>s+r.naoConformes.length,0);
+ $('rKpi').innerHTML=[[R.length,'auditorias'],[pct(aut,R.length),'autorizadas'],[vz.length?fmtDias(avg(vz)):'—','vazio médio'],[ncT,'não conformidades'],[R.filter(r=>r.resultado===PEND).length,'aguardando aprovação']].map(([v,l])=>`<div class="kpi"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
+ $('rTitle').textContent=LBL[rBy];
+ const gm=new Map();R.forEach(r=>{const k=KEY[rBy](r)||'Não informado';if(!gm.has(k))gm.set(k,[]);gm.get(k).push(r)});
+ const G=[...gm.entries()].map(([k,a])=>{const v=a.map(r=>r.vazioHoras).filter(h=>typeof h==='number');return{k,a,n:a.length,aut:a.filter(r=>r.resultado==='Autorizado').length,nc:a.reduce((s,r)=>s+r.naoConformes.length,0),vm:avg(v),vmin:v.length?Math.min(...v):null}}).sort((x,y)=>y.n-x.n||x.k.localeCompare(y.k));
+ const sub=r=>rBy==='motorista'?r.placa:rBy==='placa'?r.motorista:`${r.placa} · ${r.motorista}`;
+ $('rGroups').innerHTML=G.length?G.map((x,i)=>`<div class="grp"><button data-g="${i}"><div class="gn"><span>${esc(x.k)}</span><small>${x.n} auditoria${x.n>1?'s':''}</small></div>
+  <div class="gs"><div><b class="${x.aut===x.n?'g':''}">${pct(x.aut,x.n)}</b>autorizadas</div><div><b class="${x.nc?'r':''}">${x.nc}</b>NC</div><div><b>${esc(fmtDias(x.vm))}</b>vazio médio</div><div><b>${esc(fmtDias(x.vmin))}</b>vazio mín.</div></div>
+  <div class="abar"><i style="width:${x.aut/x.n*100}%"></i></div></button>
+  ${openGrp===x.k?`<div class="glist">${x.a.map(r=>`<button data-id="${esc(r.id)}"><span>${esc(fmtD(r.data))} · ${esc(sub(r))}</span><span class="pill ${pc(r.resultado)}">${esc(r.resultado)}</span><span class="m">Vazio ${esc(fmtVz(r.vazioHoras))}${r.naoConformes.length?' · NC: itens '+esc(r.naoConformes.join(', ')):''}</span></button>`).join('')}</div>`:''}</div>`).join(''):'<p class="empty">Nenhuma auditoria no período.</p>';
+ $('rGroups').querySelectorAll('button[data-g]').forEach(b=>b.onclick=()=>{const k=G[+b.dataset.g].k;openGrp=openGrp===k?null:k;renderRel()});
+ $('rGroups').querySelectorAll('.glist button').forEach(b=>b.onclick=()=>{show('hist');openDet(b.dataset.id)});
+ const cnt={};R.forEach(r=>r.naoConformes.forEach(n=>cnt[n]=(cnt[n]||0)+1));
+ const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,6),mx=top.length?top[0][1]:1;
+ $('rNc').innerHTML=top.length?top.map(([n,c])=>{const q=Q[n-1];return `<div class="ncrow"><span>${esc(n)}. ${esc(q?q.t:'')}</span><b>${c}</b><div class="bar2"><i style="width:${c/mx*100}%"></i></div></div>`}).join(''):'<p class="exp" style="margin:0">Nenhuma não conformidade no período.</p>';
+}
+$('bCsv').onclick=()=>{const R=periodRows();const H=['Data lavação','Hora','Motorista','Placa','Lavador','Tipo de carga','Granja próxima carga','Embarque','Hora embarque','Vazio (h)','Vazio (dias)','Resultado','Sugestão do checklist','Itens não conformes','Aprovado por','Aprovado em','Motivo','Piso intermediário','Observações',...Q.map(q=>q.n+'. '+q.t),'Código'];
+ const c=v=>{v=v==null?'':String(v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ const L=R.map(r=>[fmtD(r.data),r.hora,r.motorista,r.placa,r.lavador,r.carga,r.granjaProximaCarga,fmtD(r.embarqueData),r.embarqueHora,r.vazioHoras==null?'':String(r.vazioHoras).replace('.',','),r.vazioHoras==null?'':(r.vazioHoras/24).toFixed(2).replace('.',','),r.resultado,r.resultadoSugerido,r.naoConformes.join(', '),r._apr?r._apr.por:'',r._apr?new Date(r._apr.em).toLocaleString('pt-BR'):'',r._apr?r._apr.motivo:'',r.pisoIntermediario?'Sim':'Não',r.observacoes,...Q.map(q=>r.respostas[q.n]||''),r.id.slice(0,8).toUpperCase()]);
+ const csv='﻿'+[H,...L].map(x=>x.map(c).join(';')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='auditorias-vazio-sanitario.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
+
+/* ---------- approvers ---------- */
+async function loadApr(){const {data,error}=await sb.from('aprovadores').select('*').order('nome');if(error){$('aList').innerHTML='<li class="empty">Não foi possível carregar.</li>';return}
+ $('aList').innerHTML=(data||[]).map(a=>`<li style="padding:12px 14px;display:flex;justify-content:space-between;gap:10px;align-items:center"><span><b>${esc(a.nome||a.email)}</b><br><span class="exp">${esc(a.email)}</span></span>${a.email===me.email.toLowerCase()?'<span class="pill">você</span>':`<button class="link" data-rm="${esc(a.email)}" style="color:var(--nc)">Remover</button>`}</li>`).join('')}
+$('aList').addEventListener('click',async e=>{const b=e.target.closest('[data-rm]');if(!b)return;if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Confirmar remoção';return}
+ const {error}=await sb.from('aprovadores').delete().eq('email',b.dataset.rm);if(error){toast('Não foi possível remover');return}toast('Aprovador removido');loadApr()});
+$('fApr').addEventListener('submit',async e=>{e.preventDefault();$('aMsg').textContent='';
+ const {error}=await sb.rpc('criar_aprovador',{p_email:$('aEmail').value.trim(),p_nome:$('aNome').value.trim(),p_senha:$('aSenha').value});
+ if(error){$('aMsg').textContent='Não foi possível salvar: '+error.message;return}
+ toast('Aprovador salvo');$('aMsg').style.color='var(--ok)';$('aMsg').textContent=`Pronto. Passe para ${$('aNome').value.trim()}: e-mail ${$('aEmail').value.trim()} e a senha temporária.`;setTimeout(()=>$('aMsg').style.color='',8000);
+ $('fApr').reset();$('aSenha').value=novaSenha();loadApr()});
+const novaSenha=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';const r=new Uint32Array(10);crypto.getRandomValues(r);return 'DNA-'+[...r].map(x=>a[x%a.length]).join('')};
+$('aSenha').value=novaSenha();
+
+/* ---------- views ---------- */
+const VIEWS={nova:'vNova',ok:'vOk',login:'vLogin',senha:'vSenha',hist:'vHist',rel:'vRel',apr:'vApr'};
+function show(v){Object.entries(VIEWS).forEach(([k,id])=>$(id).hidden=k!==v);
+ $('tNova').setAttribute('aria-selected',v==='nova'||v==='ok');$('tHist').setAttribute('aria-selected',v==='hist');$('tRel').setAttribute('aria-selected',v==='rel');$('tApr').setAttribute('aria-selected',v==='apr');
+ if(v==='nova')Object.values(pads).forEach(p=>p.size());if(v==='hist'){back();loadRows()}if(v==='rel')renderRel();if(v==='apr')loadApr()}
+$('tNova').onclick=()=>show('nova');$('tHist').onclick=()=>show('hist');$('tRel').onclick=()=>show('rel');$('tApr').onclick=()=>show('apr');
+if(!sb){$('msg').textContent='Não foi possível conectar ao servidor. Verifique a internet e recarregue a página.'}
+else{sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_OUT'){me=null;isAdm=false;setTabs()}});refreshSession();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&isAdm)loadRows()})}
+setTabs();
+}
+
+</script>
+</body>
+</html>
