@@ -353,18 +353,19 @@ const granjaFinal=()=>st.granjaSel==='Outra'?st.granja.trim():st.granjaSel;
 /* ---------- videos ---------- */
 const SLOTS=[['rampa','Rampa'],['sup','Piso superior'],['inter','Piso intermediário'],['inf','Piso inferior'],['long','Longarinas']];
 const VMIN=20,VMAX=60,LIMIT=19*1024*1024;
-const vRun={},vPrev={};let cQueue=Promise.resolve();
+const vRun={},vPrev={},tapFns={};let cQueue=Promise.resolve();
 const needSlots=()=>SLOTS.filter(([k])=>k!=='inter'||st.temInter==='Sim');
 $('fInter').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.temInter=b.dataset.v;if(st.temInter!=='Sim')delete st.vid.inter;update()});
 const fmtS=n=>Math.round(n)+' s',fmtMB=b=>(b/1048576).toLocaleString('pt-BR',{maximumFractionDigits:1})+' MB';
 function renderSlots(){const box=$('vSlots');
  const html=needSlots().map(([k,l])=>{const v=st.vid[k],r=vRun[k];const cls=r&&r.err?'err':v?'ok':'';
   const status=r&&r.err?esc(r.err):r?esc(r.msg):v?`Enviado · ${fmtS(v.dur)} · ${fmtMB(v.size)}`:'Obrigatório';
-  return `<div class="vs ${cls}" id="vs-${k}"><div class="vh"><b>${l}</b><small>${v?'✓':''}</small></div><div class="st">${status}</div>${r&&!r.err?`<div class="prog"><i style="width:${Math.round((r.p||0)*100)}%"></i></div>`:''}${v&&!r&&vPrev[k]?`<video controls playsinline preload="metadata" src="${vPrev[k]}"></video>`:''}${r&&!r.err?'':`<label class="vbtn ${v?'alt':''}"><input type="file" accept="video/*" data-slot="${k}">${v?'Trocar vídeo':'Gravar ou escolher vídeo'}</label>`}</div>`});
+  return `<div class="vs ${cls}" id="vs-${k}"><div class="vh"><b>${l}</b><small>${v?'✓':''}</small></div><div class="st">${status}</div>${r&&!r.err&&!r.needTap?`<div class="prog"><i style="width:${Math.round((r.p||0)*100)}%"></i></div>`:''}${r&&r.needTap?`<button class="vbtn" style="width:100%;border:0" data-tap="${k}">▶ Processar vídeo</button>`:''}${v&&!r&&vPrev[k]?`<video controls playsinline preload="metadata" src="${vPrev[k]}"></video>`:''}${r&&!r.err?'':`<label class="vbtn ${v?'alt':''}"><input type="file" accept="video/*" data-slot="${k}">${v?'Trocar vídeo':'Gravar ou escolher vídeo'}</label>`}</div>`});
  const want=needSlots().map(([k])=>k);[...box.children].forEach(el=>{if(!want.includes(el.id.slice(3)))el.remove()});
  want.forEach((k,i)=>{const h=html[i];let el=$('vs-'+k);if(el&&el.dataset.sig===h)return;const t=document.createElement('div');t.innerHTML=h;const n=t.firstElementChild;n.dataset.sig=h;
   if(el)el.replaceWith(n);else{const nxt=want.slice(i+1).map(x=>$('vs-'+x)).find(Boolean);box.insertBefore(n,nxt||null)}});
 }
+$('vSlots').addEventListener('click',e=>{const b=e.target.closest('[data-tap]');if(!b)return;const f=tapFns[b.dataset.tap];if(f)f()});
 $('vSlots').addEventListener('change',e=>{const i=e.target.closest('input[data-slot]');if(!i||!i.files[0])return;handleVideo(i.dataset.slot,i.files[0])});
 const setRun=(k,o,light)=>{if(o)vRun[k]=Object.assign(vRun[k]||{},o);else delete vRun[k];const el=$('vs-'+k);if(light&&el&&el.querySelector('.prog')){el.querySelector('.st').textContent=vRun[k].msg;el.querySelector('.prog i').style.width=Math.round(vRun[k].p*100)+'%';return}renderSlots()};
 function probe(file){return new Promise((res,rej)=>{const v=document.createElement('video');v.preload='metadata';v.muted=true;v.playsInline=true;const u=URL.createObjectURL(file);
@@ -383,8 +384,10 @@ function compress(k,v,dur){return new Promise((res,rej)=>{
   if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(draw);else requestAnimationFrame(draw)};
  v.onended=()=>{done=true;setTimeout(()=>rec.stop(),200)};
  v.onerror=()=>{done=true;try{rec.stop()}catch(e){}rej(new Error('Falha ao ler o vídeo durante a compressão.'))};
- v.currentTime=0;v.muted=true;v.playsInline=true;Object.assign(v.style,{position:'fixed',left:'-10px',top:'0',width:'2px',height:'2px',opacity:'0.01'});document.body.appendChild(v);
- rec.start(1000);v.play().then(draw).catch(()=>{done=true;try{rec.stop()}catch(e){}rej(new Error('O aparelho bloqueou a reprodução do vídeo. Tente de novo.'))});
+ v.currentTime=0;v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');Object.assign(v.style,{position:'fixed',left:'-10px',top:'0',width:'2px',height:'2px',opacity:'0.01'});document.body.appendChild(v);
+ const fail=()=>{done=true;delete tapFns[k];try{rec.stop()}catch(e){}rej(new Error('O aparelho não deixou processar o vídeo. Desligue o Modo de Pouca Energia e tente de novo.'))};
+ const go=()=>{delete tapFns[k];setRun(k,{needTap:false,p:0,msg:'Comprimindo… 0%'});if(rec.state==='inactive')rec.start(1000);v.play().then(draw).catch(fail)};
+ v.play().then(()=>{rec.start(1000);draw()}).catch(()=>{tapFns[k]=go;setRun(k,{needTap:true,msg:'O iPhone pediu confirmação. Toque em "Processar vídeo" e mantenha esta página aberta.'})});
 }).finally(()=>{v.remove()})}
 async function handleVideo(k,file){
  if(!sb){setRun(k,{err:'Sem conexão com o servidor. Verifique a internet e recarregue a página.'});return}
