@@ -212,7 +212,7 @@ form .btn{margin-top:4px}
     <p class="exp" style="margin:0">A aprovação final (autorizar ou não o vazio sanitário) é feita pelo administrador ou pelos aprovadores depois do envio.</p>
   </section>
 
-  <section class="card"><h2>6. Assinaturas</h2><div id="sigs"></div></section>
+  <section class="card"><h2>6. Assinatura do motorista</h2><div id="sigs"></div></section>
 
   <div class="msg" id="msg"></div>
   <button class="btn" id="bSave">Enviar auditoria</button>
@@ -299,7 +299,7 @@ const SECS=[
  {k:'cha',t:'Chassi',q:[['O chassi, a parte inferior do assoalho, as longarinas, o eixo, as rodas e os estepes estão limpos?','Sim']]}
 ];
 const Q=[];SECS.forEach(s=>s.q.forEach(([t,e])=>{Q.push({n:Q.length+1,t,e,s:s.k})}));
-const SIGN=[['aud','Responsável pela auditoria'],['mot','Motorista'],['lav','Lavador']];
+const SIGN=[['mot','Motorista']];
 const PEND='Aguardando aprovação';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -439,7 +439,7 @@ $('bSave').addEventListener('click',async()=>{
  if(Object.keys(vRun).some(k=>!vRun[k].err)){$('msg').textContent='Aguarde terminar o envio dos vídeos.';return}
  {const fv=needSlots().filter(([k])=>!st.vid[k]).map(([,l])=>l);if(fv.length)miss.push('vídeo: '+fv.join(', '))}
  if(S.done<Q.length)miss.push(`${Q.length-S.done} pergunta(s)`);
- if(!st.sig.aud)miss.push('assinatura do responsável');
+ if(!st.sig.mot)miss.push('assinatura do motorista');
  if(miss.length){$('msg').textContent='Falta preencher: '+miss.join(', ')+'.';return}
  const vzH=vazioH(st.data,st.hora,st.embData,st.embHora);if(vzH!=null&&vzH<0){$('msg').textContent='O embarque previsto está antes da lavação. Confira as datas.';return}
  if(!sb){$('msg').textContent='Sem conexão com o servidor. Verifique a internet e recarregue a página.';return}
@@ -523,7 +523,7 @@ function openDet(id,keepScroll){const r=rows.find(x=>x.id===id);if(!r)return;sel
   <div class="two"><button class="btn" id="bAut" style="margin:0;background:var(--ok)" ${hasNc?'disabled':''}>Autorizar</button><button class="btn" id="bNao" style="margin:0;background:var(--nc)">Não autorizar</button></div>${r._apr?'</details>':''}</section>
  ${r.videosExcluidosEm?`<section class="card"><h2>Vídeos</h2><p class="exp" style="margin:0">Vídeos excluídos em ${esc(new Date(r.videosExcluidosEm).toLocaleDateString('pt-BR'))} (prazo de 60 dias para liberar espaço).</p></section>`:vids.length?`<section class="card"><h2>Vídeos</h2><div class="vids">${vids.map(([k,l])=>`<div><div class="vh" style="margin-bottom:6px"><b>${l}</b><small>${esc(fmtS(r.videos[k].dur||0))}</small></div><video controls playsinline preload="metadata" data-path="${esc(r.videos[k].path)}"></video></div>`).join('')}</div></section>`:''}
  <section class="card"><h2>Respostas</h2><table>${Q.map(q=>`<tr><td>${q.n}. ${esc(q.t)}</td><td class="${nc.has(q.n)?'r':'g'}">${esc(r.respostas[q.n]||'—')}</td></tr>`).join('')}</table></section>
- <section class="card"><h2>Assinaturas</h2><div class="sigs">${SIGN.map(([k,l])=>`<div>${okImg(r.assinaturas[k])?`<img alt="Assinatura" src="${okImg(r.assinaturas[k])}">`:'<div style="height:70px;border-bottom:1px solid var(--line)"></div>'}<div>${l}</div></div>`).join('')}</div></section>
+ <section class="card"><h2>Assinatura</h2><div class="sigs" style="grid-template-columns:minmax(0,260px)">${SIGN.map(([k,l])=>`<div>${okImg(r.assinaturas[k])?`<img alt="Assinatura" src="${okImg(r.assinaturas[k])}">`:'<div style="height:70px;border-bottom:1px solid var(--line)"></div>'}<div>${l}</div></div>`).join('')}</div></section>
  <button class="btn danger" id="bDel">Excluir auditoria</button></div>`;
  $('hList').hidden=true;$('fSt').hidden=true;$('hDet').hidden=false;$('fBusca').parentElement.hidden=true;if(!keepScroll)window.scrollTo({top:0});
  const vEls=[...$('hDet').querySelectorAll('video[data-path]')];
